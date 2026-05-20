@@ -9,6 +9,9 @@ import re
 from pathlib import Path
 from typing import Any
 
+import torch
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
 
 logger = logging.getLogger("finance_news_pipeline")
 
@@ -114,7 +117,7 @@ def truncate_input_text(text: str, max_chars: int = 4000) -> str:
 
 
 def load_local_summarizer(model_name: str):
-    """Load a Hugging Face summarization pipeline once, using CPU by default."""
+    """Load a Hugging Face seq2seq summarizer once, using CPU only."""
     global _LOCAL_SUMMARIZER, _LOCAL_SUMMARIZER_MODEL
 
     if _LOCAL_SUMMARIZER is not None and _LOCAL_SUMMARIZER_MODEL == model_name:
@@ -141,16 +144,11 @@ def load_local_summarizer(model_name: str):
             return None
 
     try:
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, pipeline
-
         tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
         model = AutoModelForSeq2SeqLM.from_pretrained(model_name, local_files_only=True)
-        _LOCAL_SUMMARIZER = pipeline(
-            "summarization",
-            model=model,
-            tokenizer=tokenizer,
-            device=-1,
-        )
+        model.to("cpu")
+        model.eval()
+        _LOCAL_SUMMARIZER = {"tokenizer": tokenizer, "model": model}
         _LOCAL_SUMMARIZER_MODEL = model_name
         logger.info("Loaded local summarization model: %s", model_name)
         return _LOCAL_SUMMARIZER
@@ -172,29 +170,40 @@ def summarize_with_local_model(
     max_length: int = 90,
     min_length: int = 25,
 ) -> str:
-    """Summarize text with a loaded local model, returning blank on failure."""
+    """Summarize text with a loaded local seq2seq model, returning blank on failure."""
     value = str(text or "").strip()
     if not value or summarizer is None:
         return ""
 
     try:
+        tokenizer = summarizer["tokenizer"]
+        model = summarizer["model"]
         input_text = truncate_input_text(value)
-        result = summarizer(
+        inputs = tokenizer(
             input_text,
-            max_length=max_length,
-            min_length=min_length,
-            do_sample=False,
+            return_tensors="pt",
             truncation=True,
+            max_length=512,
         )
+        inputs = {key: tensor.to("cpu") for key, tensor in inputs.items()}
+
+        with torch.no_grad():
+            output_ids = model.generate(
+                **inputs,
+                max_new_tokens=max_length,
+                min_new_tokens=min_length,
+                do_sample=False,
+                num_beams=4,
+            )
     except Exception as exc:
         logger.warning("Local summarization inference failed: %s", exc)
         return ""
 
-    if not result or not isinstance(result, list):
+    try:
+        return str(tokenizer.decode(output_ids[0], skip_special_tokens=True)).strip()
+    except Exception as exc:
+        logger.warning("Local summarization decoding failed: %s", exc)
         return ""
-
-    summary = result[0].get("summary_text", "") if isinstance(result[0], dict) else ""
-    return str(summary).strip()
 
 
 def _summary_cache_path(settings: Any) -> Path:

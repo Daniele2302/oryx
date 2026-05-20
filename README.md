@@ -88,8 +88,10 @@ experimental and is not investment advice.
 
 ## Summarization
 
-Summarization is local-first and uses a Hugging Face summarization model when a
-compatible model is available locally. The default model is
+Summarization is local-first and uses a Hugging Face seq2seq model when a
+compatible model is available locally. The project loads the model directly with
+`AutoTokenizer` and `AutoModelForSeq2SeqLM`, then calls `model.generate()` on CPU
+instead of using `pipeline("summarization")`. The default model is
 `sshleifer/distilbart-cnn-12-6`, which is lightweight enough for prototyping, but
 the pipeline falls back to a simple extractive summary if model loading or
 inference is unavailable or too slow. Summaries are cached in

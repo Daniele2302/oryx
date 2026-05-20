@@ -1,0 +1,21 @@
+ticker,company_name,exchange,sector
+AAPL,Apple,NASDAQ,Technology
+MSFT,Microsoft,NASDAQ,Technology
+NVDA,Nvidia,NASDAQ,Semiconductors
+GOOGL,Alphabet,NASDAQ,Technology
+AMZN,Amazon,NASDAQ,Consumer Discretionary
+META,Meta Platforms,NASDAQ,Technology
+TSLA,Tesla,NASDAQ,Automotive
+JPM,JPMorgan Chase,NYSE,Financials
+GS,Goldman Sachs,NYSE,Financials
+MS,Morgan Stanley,NYSE,Financials
+BAC,Bank of America,NYSE,Financials
+C,Citigroup,NYSE,Financials
+AMD,Advanced Micro Devices,NASDAQ,Semiconductors
+AVGO,Broadcom,NASDAQ,Semiconductors
+INTC,Intel,NASDAQ,Semiconductors
+ORCL,Oracle,NYSE,Technology
+CRM,Salesforce,NYSE,Technology
+NFLX,Netflix,NASDAQ,Communication Services
+ADBE,Adobe,NASDAQ,Technology
+PYPL,PayPal,NASDAQ,Financial Technology

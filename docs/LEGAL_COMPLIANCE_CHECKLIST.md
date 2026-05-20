@@ -6,20 +6,36 @@ This document is not legal advice. The developer/operator must review the offici
 
 ## 2. Data Source Review Table
 
-| Source/API | Access method | API key required | Full text collected? | Final output includes full text? | Allowed use checked? | Rate limits checked? | Attribution/source link included? | Notes / action required |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| GDELT | Public DOC API metadata | No | No | No | Needs official ToS review before production | Check current limits | Yes | Use only metadata/snippets unless terms permit more. Respect rate limits. |
-| Yahoo Finance RSS | Public RSS feed | No | No | No | Needs official ToS review before production | Check current limits | Yes | Do not scrape Yahoo pages. Keep source URL attribution. |
-| Marketaux | Provider API | Yes | No by default | No | Needs official ToS review before production | Check plan limits | Yes | Confirm commercial use, storage, summaries, and redistribution rules. |
-| Finnhub | Provider API | Yes | No by default | No | Needs official ToS review before production | Check plan limits | Yes | Confirm attribution and data retention requirements. |
-| Alpha Vantage | Provider API | Yes | No by default | No | Needs official ToS review before production | Check plan limits | Yes | Confirm redistribution and commercial use permissions. |
-| Financial Modeling Prep | Provider API | Yes | No by default | No | Needs official ToS review before production | Check plan limits | Yes | Confirm plan-specific rights and attribution requirements. |
-| SEC EDGAR | Official public source/API | No | No by default | No | Needs official policy review before production | Check fair-access policy | Yes | Respect SEC fair access guidance and identify user agent if required. |
-| Federal Reserve RSS | Public RSS feed | No | No | No | Needs official policy review before production | Check current guidance | Yes | Use feed metadata/snippets and preserve source URLs. |
-| ECB RSS | Public RSS feed | No | No | No | Needs official policy review before production | Check current guidance | Yes | Use feed metadata/snippets and preserve source URLs. |
-| BIS RSS | Public RSS feed | No | No | No | Needs official policy review before production | Check current guidance | Yes | Add only after reviewing current terms and rate guidance. |
-| Nasdaq RSS | Public RSS feed, if added | No | No | No | Needs official ToS review before production | Check current limits | Yes | Do not republish full articles. Verify RSS usage terms. |
-| Any other RSS feed used by the project | Public RSS/Atom feed | Usually no | No | No | Needs official ToS review before production | Check current limits | Yes | Use only metadata/snippets unless terms permit more. Do not republish full articles. |
+| Source/API | Access method | API key required? | Requires account? | Enabled by default? | Full text collected? | Final output includes full text? | Rate limits checked? | Terms checked? | Action required |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| GDELT | Public DOC API metadata | No | No | Yes | No | No | Check current limits | Review official terms before production | Use only metadata/snippets/link and respect rate limits. |
+| Yahoo Finance RSS | Public RSS feed | No | No | Yes | No | No | Check current limits | Review official terms before production | Use RSS metadata/snippets/link only. Do not scrape Yahoo pages. |
+| Marketaux | Provider API | Yes | No | No | No by default | No | Check plan limits | Review official terms before production | Confirm commercial use, storage, summaries, and redistribution rules. |
+| Finnhub | Provider API | Yes | No | No | No by default | No | Check plan limits | Review official terms before production | Confirm attribution and data retention requirements. |
+| Alpha Vantage | Provider API | Yes | No | No | No by default | No | Check plan limits | Review official terms before production | Confirm redistribution and commercial use permissions. |
+| Financial Modeling Prep | Provider API | Yes | No | No | No by default | No | Check plan limits | Review official terms before production | Confirm plan-specific rights and attribution requirements. |
+| SEC EDGAR | Official public source/API | No | No | No | No by default | No | Check fair-access policy | Review official policy before production | Respect SEC fair access guidance and identify user agent if required. |
+| Federal Reserve RSS | Official public RSS feed | No | No | Yes | No | No | Check current guidance | Review official policy before production | Use metadata/snippets/link only. Preserve source URLs. |
+| ECB RSS | Official public RSS feed | No | No | Yes | No | No | Check current guidance | Review official policy before production | Use metadata/snippets/link only. Preserve source URLs. |
+| Bank of England | Official RSS feed | No | No | Yes | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. |
+| Bank of Japan | Official RSS/What's New feed | No | No | Yes | No | No | Check current guidance | Review official terms before production | Use metadata/title/link only and filter English if available. |
+| Bank of Canada | Official RSS feed | No | No | Yes | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. |
+| Swiss National Bank | Official RSS/calendar/media feed | No | No | No until stable endpoint confirmed | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. Current endpoint requires verification before enabling. |
+| Reserve Bank of Australia | Official RSS feed | No | No | No until access confirmed | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. Current feed access requires verification before enabling. |
+| Norges Bank | Official RSS feed | No | No | No until stable endpoint confirmed | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. Current endpoint requires verification before enabling. |
+| BIS RSS | Official RSS feed | No | No | No until stable endpoint confirmed | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. Current endpoint requires verification before enabling. |
+| IMF | Official RSS/news feed page | No | No | No until stable endpoint confirmed | No | No | Check current guidance | Review official terms before production | Use official IMF RSS/news feeds only. Verify stable endpoint before enabling. |
+| World Bank | Official public news API/RSS, if confirmed | No by default | No | No until stable endpoint confirmed | No | No | Check current guidance | Review official terms before production | Use official public API/RSS only. Verify endpoint before enabling. |
+| Asian Development Bank | Official RSS feed | No | No | No until access confirmed | No | No | Check current guidance | Review official terms before production | Use metadata/snippets/link only. Note ADB RSS terms before production. Current feed access requires verification before enabling. |
+| NPR Business / Economy | Public RSS feed | No | No | Yes | No | No | Check current limits | Review official terms before production | Validate feed availability from the user's location. Use metadata/snippets/link only. |
+| Marketplace | Public RSS feed | No | No | No until access confirmed | No | No | Check current limits | Review official terms before production | Use metadata/snippets/link only. Preserve source URLs. Current feed access requires verification before enabling. |
+| Nasdaq Trader RSS | Official RSS feed | No | No | No until feed format confirmed | No | No | Check current limits | Review official terms before production | Use metadata/snippets/link only. Do not republish full articles. Current feed format requires verification before enabling. |
+| Financial Times / myFT RSS | Account/public RSS metadata, if legally accessible | No API key by default | Yes for myFT | No | No | No | Check account/feed limits | Review FT terms before any production/commercial use | Do not bypass paywalls. Use metadata/snippets/link only. Do not export full text. |
+| Le Monde English | RSS feed, if terms permit intended use | No | No | No | No | No | Check current limits | Review official terms before production | Many publisher feeds may be personal/non-commercial only. Use metadata/snippets/link only. |
+| TechCrunch Startups | RSS feed | No | No | No | No | No | Check current limits | Review official terms before production | Optional source. Use metadata/snippets/link only. |
+| Crunchbase News | RSS feed | No | No | No | No | No | Check current limits | Review official terms before production | Optional source. Use metadata/snippets/link only. |
+| EU-Startups | RSS feed | No | No | No | No | No | Check current limits | Review official terms before production | Optional source. Use metadata/snippets/link only. |
+| Any other RSS feed used by the project | Public RSS/Atom feed | Usually no | Usually no | Confirm in registry | No | No | Check current limits | Review official terms before production | Use only metadata/snippets/link unless terms permit more. Do not export full text. |
 
 ## 3. Output Policy
 

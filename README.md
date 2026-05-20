@@ -63,6 +63,28 @@ description/snippet, and source URL. They do not scrape full article pages, do
 not bypass paywalls, and do not implement full-text extraction. The pipeline
 output remains experimental and is not investment advice.
 
+## Source Registry
+
+Public sources are managed in `src/connectors/source_registry.py`. The registry
+stores source definitions only; collection logic stays in connector modules.
+Official RSS feeds, official APIs, and official public feed pages are preferred.
+Each source includes a legal note, region, group, default enabled status, and a
+per-source item limit.
+
+Central bank and official macro sources are enabled by default where an official
+RSS feed is available. Cautious publisher sources are disabled by default.
+Financial Times/myFT RSS must be reviewed before use and should only use legally
+accessible metadata/snippets/links associated with the user's account or public
+feed pages. NPR Business/Economy feed availability should be validated from the
+user's location before relying on it.
+
+No paywall bypassing is allowed. The project must not bypass access controls,
+use Selenium/browser automation, or scrape full article bodies aggressively.
+Final output includes only summaries, metadata, derived labels/scores, and
+original URLs. It does not export `raw_text`, `clean_text`, or full article
+text. Review each source's official Terms of Service, rate limits, attribution
+rules, data retention rules, and commercial-use permissions before production.
+
 ## Implemented Processing
 
 The core processing layer now filters for English-language articles, cleans

@@ -93,9 +93,16 @@ class Settings:
     enable_rss: bool = True
     enable_yahoo_finance: bool = True
     enable_gdelt: bool = True
+    enable_source_registry: bool = True
+    enable_financial_news_sources: bool = True
+    enable_central_bank_sources: bool = True
+    enable_international_institution_sources: bool = True
+    enable_cautious_publisher_sources: bool = False
+    enable_startup_deals_optional_sources: bool = False
     default_gdelt_timespan: str = "1d"
     default_gdelt_max_records: int = 100
     default_rss_max_items: int = 30
+    max_items_per_rss_source: int = 20
 
     marketaux_api_key: str | None = None
     finnhub_api_key: str | None = None
@@ -179,9 +186,20 @@ def get_settings() -> Settings:
         enable_rss=_get_bool("ENABLE_RSS", True),
         enable_yahoo_finance=_get_bool("ENABLE_YAHOO_FINANCE", True),
         enable_gdelt=_get_bool("ENABLE_GDELT", True),
+        enable_source_registry=_get_bool("ENABLE_SOURCE_REGISTRY", True),
+        enable_financial_news_sources=_get_bool("ENABLE_FINANCIAL_NEWS_SOURCES", True),
+        enable_central_bank_sources=_get_bool("ENABLE_CENTRAL_BANK_SOURCES", True),
+        enable_international_institution_sources=_get_bool(
+            "ENABLE_INTERNATIONAL_INSTITUTION_SOURCES", True
+        ),
+        enable_cautious_publisher_sources=_get_bool("ENABLE_CAUTIOUS_PUBLISHER_SOURCES", False),
+        enable_startup_deals_optional_sources=_get_bool(
+            "ENABLE_STARTUP_DEALS_OPTIONAL_SOURCES", False
+        ),
         default_gdelt_timespan=os.getenv("DEFAULT_GDELT_TIMESPAN", "1d").strip() or "1d",
         default_gdelt_max_records=_get_int("DEFAULT_GDELT_MAX_RECORDS", 100),
         default_rss_max_items=_get_int("DEFAULT_RSS_MAX_ITEMS", 30),
+        max_items_per_rss_source=_get_int("MAX_ITEMS_PER_RSS_SOURCE", 20),
         marketaux_api_key=_get_optional_secret("MARKETAUX_API_KEY"),
         finnhub_api_key=_get_optional_secret("FINNHUB_API_KEY"),
         alpha_vantage_api_key=_get_optional_secret("ALPHA_VANTAGE_API_KEY"),

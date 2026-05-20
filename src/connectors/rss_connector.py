@@ -118,11 +118,12 @@ def fetch_multiple_rss_feeds(
     for feed in feeds:
         feed_name = str(feed.get("name", "")).strip()
         feed_url = str(feed.get("url", "")).strip()
+        source_max_items = int(feed.get("max_items") or max_items_per_feed)
         try:
             feed_articles = fetch_rss_feed(
                 feed_url=feed_url,
                 source_name=feed_name,
-                max_items=max_items_per_feed,
+                max_items=source_max_items,
                 timeout=timeout,
             )
         except Exception as exc:

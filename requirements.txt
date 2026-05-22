@@ -1,0 +1,11 @@
+requests
+pandas
+python-dotenv
+feedparser
+beautifulsoup4
+langdetect
+openai
+tenacity
+tqdm
+jupyter
+notebook

@@ -53,7 +53,7 @@ class Article:
         return cls(**normalized)
 
     def minimal_text_for_ai(self) -> str:
-        """Return compact article context for OpenAI enrichment."""
+        """Return compact article context for LLM enrichment."""
         parts = [
             ("Title", self.title),
             ("Description", self.description),

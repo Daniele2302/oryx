@@ -1,9 +1,9 @@
-"""Smoke test for cached OpenAI enrichment behavior."""
+"""Smoke test for cached Gemini enrichment behavior."""
 
 from __future__ import annotations
 
 from src.models import Article
-from src.nlp.openai_client import enrich_article
+from src.nlp.gemini_client import enrich_article
 
 
 def run_smoke_test() -> None:

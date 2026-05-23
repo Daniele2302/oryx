@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.config import Settings, settings
 from src.models import Article
-from src.nlp.openai_client import ALLOWED_RISK_FLAGS, enrich_article
+from src.nlp.gemini_client import ALLOWED_RISK_FLAGS, enrich_article
 
 
 def identify_risk_flags(article: Article, runtime_settings: Settings = settings) -> list[str]:

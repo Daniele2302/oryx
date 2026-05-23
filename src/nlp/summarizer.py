@@ -1,10 +1,10 @@
-"""Summarization helpers that use the OpenAI API to create concise finance news summaries."""
+"""Summarization helpers that use the Gemini API to create concise finance news summaries."""
 
 from __future__ import annotations
 
 from src.config import Settings, settings
 from src.models import Article
-from src.nlp.openai_client import enrich_article
+from src.nlp.gemini_client import enrich_article
 
 
 def summarize_article(article: Article, runtime_settings: Settings = settings) -> str:

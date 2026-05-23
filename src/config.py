@@ -6,6 +6,31 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_ENABLED_SOURCES = [
+    "yahoo_finance",
+    "marketwatch",
+    "nyt_business",
+    "cnbc_markets",
+    "investing_news",
+    "techcrunch_startups",
+    "pe_hub",
+    "sifted",
+    "strictlyvc",
+    "venturebeat",
+    "tech_eu",
+    "eu_startups",
+    "yc_news",
+    "project_syndicate",
+    "federal_reserve_news",
+    "ecb_newsroom",
+    "bis",
+    "zerohedge",
+    "coindesk_markets",
+    "the_block_crypto",
+    "sec_edgar",
+]
+
 try:
     from dotenv import load_dotenv
 except ImportError:  # pragma: no cover - allows import before dependencies are installed.
@@ -40,6 +65,19 @@ def _as_int(value: str | None, default: int) -> int:
     return parsed if parsed > 0 else default
 
 
+def _as_float(value: str | None, default: float) -> float:
+    """Parse positive float settings with a safe default."""
+    if value is None or value.strip() == "":
+        return default
+
+    try:
+        parsed = float(value)
+    except ValueError:
+        return default
+
+    return parsed if parsed >= 0 else default
+
+
 def _as_csv_list(value: str | None, default: list[str]) -> list[str]:
     """Parse a comma-separated environment value."""
     if value is None or value.strip() == "":
@@ -52,30 +90,17 @@ class Settings:
     """Runtime settings for the local finance news pipeline."""
 
     project_root: Path = field(default_factory=lambda: Path(__file__).resolve().parents[1])
-    openai_api_key: str = field(default="", repr=False)
-    openai_model: str = ""
+    gemini_api_key: str = field(default="", repr=False)
+    gemini_model: str = DEFAULT_GEMINI_MODEL
     max_articles_per_run: int = 40
-    max_openai_articles_per_run: int = 40
+    max_articles_per_source: int = 8
+    max_llm_articles_per_run: int = 40
+    gemini_request_delay_seconds: float = 12.0
     cache_enabled: bool = True
     output_dir: Path = field(default_factory=lambda: Path("data/output"))
     log_level: str = "INFO"
     sec_user_agent: str = "finance-news-pipeline/0.1 contact@example.com"
-    enabled_sources: list[str] = field(
-        default_factory=lambda: [
-            "yahoo_finance",
-            "marketwatch",
-            "nyt_business",
-            "cnbc_markets",
-            "techcrunch_startups",
-            "imf_news",
-            "federal_reserve_news",
-            "ecb_newsroom",
-            "bis",
-            "coindesk_markets",
-            "gdelt",
-            "sec_edgar",
-        ]
-    )
+    enabled_sources: list[str] = field(default_factory=lambda: list(DEFAULT_ENABLED_SOURCES))
 
     @classmethod
     def from_env(cls, env_file: str | Path | None = None) -> "Settings":
@@ -92,12 +117,17 @@ class Settings:
 
         return cls(
             project_root=project_root,
-            openai_api_key=os.getenv("OPENAI_API_KEY", ""),
-            openai_model=os.getenv("OPENAI_MODEL", ""),
+            gemini_api_key=os.getenv("GEMINI_API_KEY", ""),
+            gemini_model=os.getenv("GEMINI_MODEL", "").strip() or DEFAULT_GEMINI_MODEL,
             max_articles_per_run=_as_int(os.getenv("MAX_ARTICLES_PER_RUN"), 40),
-            max_openai_articles_per_run=_as_int(
-                os.getenv("MAX_OPENAI_ARTICLES_PER_RUN"),
+            max_articles_per_source=_as_int(os.getenv("MAX_ARTICLES_PER_SOURCE"), 8),
+            max_llm_articles_per_run=_as_int(
+                os.getenv("MAX_LLM_ARTICLES_PER_RUN"),
                 40,
+            ),
+            gemini_request_delay_seconds=_as_float(
+                os.getenv("GEMINI_REQUEST_DELAY_SECONDS"),
+                12.0,
             ),
             cache_enabled=_as_bool(os.getenv("CACHE_ENABLED"), True),
             output_dir=output_dir,
@@ -106,23 +136,7 @@ class Settings:
                 "SEC_USER_AGENT",
                 "finance-news-pipeline/0.1 contact@example.com",
             ),
-            enabled_sources=_as_csv_list(
-                os.getenv("ENABLED_SOURCES"),
-                [
-                    "yahoo_finance",
-                    "marketwatch",
-                    "nyt_business",
-                    "cnbc_markets",
-                    "techcrunch_startups",
-                    "imf_news",
-                    "federal_reserve_news",
-                    "ecb_newsroom",
-                    "bis",
-                    "coindesk_markets",
-                    "gdelt",
-                    "sec_edgar",
-                ],
-            ),
+            enabled_sources=_as_csv_list(os.getenv("ENABLED_SOURCES"), DEFAULT_ENABLED_SOURCES),
         )
 
     @property
@@ -155,10 +169,10 @@ class Settings:
         """Return the local logs directory."""
         return self.project_root / "logs"
 
-    def validate(self, use_openai: bool = False) -> None:
-        """Validate settings, requiring an API key only for OpenAI enrichment."""
-        if use_openai and not self.openai_api_key.strip():
-            raise ValueError("OPENAI_API_KEY is required when OpenAI enrichment is enabled.")
+    def validate(self, use_llm: bool = False) -> None:
+        """Validate settings, requiring an API key only for Gemini enrichment."""
+        if use_llm and not self.gemini_api_key.strip():
+            raise ValueError("GEMINI_API_KEY is required when Gemini enrichment is enabled.")
 
 
 settings = Settings.from_env()

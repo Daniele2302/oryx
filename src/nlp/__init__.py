@@ -1,1 +1,1 @@
-"""OpenAI-powered NLP enrichment package."""
+"""Gemini-powered NLP enrichment package."""
